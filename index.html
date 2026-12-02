@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUGUETERIA E & A</title>
+<style>
+  :root{
+    --primary:#ff2d78;
+    --primary-dark:#c70e5c;
+    --secondary:#ffb300;
+    --accent:#00d4b5;
+    --bg:#1a0b2e;
+    --bg-grad: radial-gradient(circle at 10% 0%, #3a1468 0%, #1a0b2e 45%), radial-gradient(circle at 90% 20%, #5b0f6b 0%, transparent 50%);
+    --card:#ffffff;
+    --text:#241b38;
+    --muted:#746c89;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background-color:var(--bg);
+    background-image:var(--bg-grad);
+    background-attachment:fixed, fixed;
+    color:var(--text);
+  }
+  header{
+    background:linear-gradient(120deg,#ff2d78 0%,#ff6a3d 45%,#ffb300 100%);
+    color:#fff;
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:0 4px 18px rgba(0,0,0,0.35);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:23px;letter-spacing:0.5px;text-shadow:0 2px 6px rgba(0,0,0,0.25);}
+  .brand .logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:inset 0 0 0 2px rgba(255,255,255,0.4);}
+  .header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .pill{background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.5);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:.15s;}
+  .pill:hover{background:rgba(255,255,255,0.35);transform:translateY(-1px);}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:#06281f;}
+
+  .searchbar{background:#fff;margin:18px auto 0;max-width:1100px;display:flex;padding:0 16px;}
+  .searchbar input{flex:1;border:2px solid #ffd9e6;border-radius:12px;padding:13px 16px;font-size:15px;outline:none;box-shadow:0 4px 14px rgba(255,45,120,0.08);}
+  .searchbar input:focus{border-color:var(--primary);}
+
+  .categories{max-width:1100px;margin:22px auto 0;padding:0 16px;}
+  .categories h2, .products-section h2{font-size:19px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.4);}
+  .products-section h2{color:var(--text);text-shadow:none;}
+  .see-all-btn{background:linear-gradient(120deg,var(--secondary),#ff6a3d);border:none;color:#2b1200;font-weight:800;font-size:12.5px;padding:7px 14px;border-radius:999px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.25);}
+  .see-all-btn:hover{filter:brightness(1.08);}
+  .cat-scroll{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory;}
+  .cat-scroll.expanded{flex-wrap:wrap;overflow-x:visible;}
+  .cat-scroll::-webkit-scrollbar{height:6px;}
+  .cat-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.4);border-radius:3px;}
+  .cat-item{flex:0 0 auto;width:100px;text-align:center;cursor:pointer;scroll-snap-align:start;margin-bottom:6px;}
+  .cat-circle{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 8px;background:linear-gradient(135deg,#ffd9e6,#ffe8b8);border:3px solid rgba(255,255,255,0.6);transition:.15s;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,0.35);}
+  .cat-circle img{width:100%;height:100%;object-fit:cover;}
+  .cat-item.selected .cat-circle{border-color:var(--secondary);box-shadow:0 0 0 3px var(--secondary), 0 6px 16px rgba(0,0,0,0.3);}
+  .cat-item span{font-size:11.5px;font-weight:700;color:#1a0b2e;background:rgba(255,255,255,0.92);display:inline-block;padding:3px 7px;border-radius:8px;line-height:1.25;max-width:100px;box-shadow:0 2px 6px rgba(0,0,0,0.2);}
+
+  .products-section{max-width:1100px;margin:28px auto;padding:0 16px 60px;background:#fff;border-radius:22px 22px 0 0;padding-top:24px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 4px 16px rgba(123,47,247,0.12);overflow:hidden;display:flex;flex-direction:column;border:1px solid #f1e8ff;transition:.15s;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(255,45,120,0.2);}
+  .card-img{height:130px;display:flex;align-items:center;justify-content:center;font-size:42px;background:linear-gradient(135deg,#ffe3ee,#fff3d6);overflow:hidden;}
+  .card-img img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;}
+  .card-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1;}
+  .card-name{font-size:13.5px;font-weight:700;min-height:34px;}
+  .card-cat{font-size:10.5px;color:var(--primary);font-weight:800;text-transform:uppercase;letter-spacing:.3px;}
+  .price-row{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .price{font-size:16.5px;font-weight:900;color:var(--primary);}
+  .price.undefined{font-size:12px;font-weight:700;color:#b35a00;}
+  .price-input{width:100%;font-size:15px;font-weight:700;color:var(--primary-dark);border:1.5px dashed var(--primary);border-radius:8px;padding:4px 6px;display:none;}
+  body.edit-mode .price{display:none;}
+  body.edit-mode .price-input{display:block;}
+  .wa-btn{background:linear-gradient(120deg,#00d4b5,#00a88f);color:#fff;border:none;border-radius:8px;padding:9px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 8px rgba(0,212,181,0.3);}
+  .wa-btn:hover{filter:brightness(1.08);}
+  .empty{text-align:center;color:var(--muted);padding:40px 0;}
+  .loading{text-align:center;color:var(--muted);padding:60px 0;font-size:15px;}
+
+  .fab{position:fixed;bottom:20px;right:20px;background:linear-gradient(120deg,#ff2d78,#ff6a3d);color:#fff;border:none;border-radius:999px;padding:14px 20px;font-weight:800;font-size:14px;box-shadow:0 6px 20px rgba(255,45,120,0.5);cursor:pointer;z-index:60;}
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:70;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .lightbox{position:fixed;inset:0;background:rgba(20,10,35,0.85);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:100%;max-height:85vh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.4);}
+  .lightbox-close{position:absolute;top:18px;right:22px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:#fff;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px;}
+
+  @media (max-width:480px){
+    .brand{font-size:18px;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><div class="logo">🧸</div> JUGUETERIA E & A</div>
+  <div class="header-actions">
+    <a class="pill" id="waContact" href="#" target="_blank" rel="noopener">📞 3226104515</a>
+    <button class="pill" id="editToggle" style="display:none;">✏️ Editar precios</button>
+  </div>
+</header>
+
+<div class="searchbar">
+  <input type="text" id="searchInput" placeholder="Buscar productos...">
+</div>
+
+<div class="categories">
+  <h2>Catálogos <button class="see-all-btn" id="seeAllCats">Ver todas</button></h2>
+  <div class="cat-scroll" id="catScroll"></div>
+</div>
+
+<div class="products-section">
+  <h2 id="sectionTitle">Todos los productos</h2>
+  <div class="loading" id="loadingMsg">Cargando catálogo...</div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="emptyMsg" style="display:none;">No se encontraron productos.</div>
+</div>
+
+<button class="fab" id="resetBtn" style="display:none;">↺ Restaurar precios</button>
+<div class="toast" id="toast"></div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">✕</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<footer>JUGUETERIA E & A · Catálogo propio · Toca "Editar precios" para poner tus valores</footer>
+
+<script>
+const WHATSAPP_NUMBER = "573226104515";
+
+let CATEGORIES = [];
+let ALL_PRODUCTS = [];
+let IMAGES = {};
+let products = [];
+let selectedCat = "all";
+let editMode = false;
+
+function imgSrc(path){
+  return path ? (IMAGES[path] || null) : null;
+}
+
+function loadPrices(){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem("eya_prices") || "{}"); }catch(e){ saved = {}; }
+  products = ALL_PRODUCTS.map(p => ({...p, price: (saved[p.id] !== undefined ? saved[p.id] : p.price)}));
+}
+
+function savePrice(id, price){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem("eya_prices") || "{}"); }catch(e){ saved = {}; }
+  saved[id] = price;
+  try{ localStorage.setItem("eya_prices", JSON.stringify(saved)); }catch(e){}
+}
+
+function resetPrices(){
+  try{ localStorage.removeItem("eya_prices"); }catch(e){}
+  loadPrices();
+  render();
+  showToast("Precios restaurados");
+}
+
+function formatCOP(n){
+  n = Number(n) || 0;
+  if(n <= 0) return "Precio por definir";
+  return "$" + n.toLocaleString("es-CO");
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> t.classList.remove("show"), 1800);
+}
+
+function renderCategories(){
+  const wrap = document.getElementById("catScroll");
+  wrap.innerHTML = "";
+  const allItem = document.createElement("div");
+  allItem.className = "cat-item" + (selectedCat === "all" ? " selected" : "");
+  allItem.innerHTML = `<div class="cat-circle">🛍️</div><span>Todos</span>`;
+  allItem.onclick = () => { selectedCat = "all"; render(); };
+  wrap.appendChild(allItem);
+
+  CATEGORIES.forEach(c => {
+    const el = document.createElement("div");
+    el.className = "cat-item" + (selectedCat === c.id ? " selected" : "");
+    const cSrc = imgSrc(c.img);
+    const circleContent = cSrc ? `<img src="${cSrc}" alt="${c.name}">` : c.icon;
+    el.innerHTML = `<div class="cat-circle">${circleContent}</div><span>${c.name}</span>`;
+    el.onclick = () => { selectedCat = c.id; render(); };
+    wrap.appendChild(el);
+  });
+}
+
+function waLink(productName, price){
+  const priceTxt = price > 0 ? formatCOP(price) : "precio a confirmar";
+  const msg = `Hola, estoy interesado/a en: ${productName} (${priceTxt}). ¿Está disponible?`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+
+function renderProducts(){
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("emptyMsg");
+  const search = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  let list = products.filter(p => selectedCat === "all" || p.cat === selectedCat);
+  if(search){
+    list = list.filter(p => p.name.toLowerCase().includes(search));
+  }
+
+  document.getElementById("sectionTitle").textContent =
+    selectedCat === "all" ? "Todos los productos" :
+    (CATEGORIES.find(c=>c.id===selectedCat)?.name || "Productos");
+
+  grid.innerHTML = "";
+  empty.style.display = list.length ? "none" : "block";
+
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const catName = CATEGORIES.find(c=>c.id===p.cat)?.name || "";
+    const pSrc = imgSrc(p.img);
+    const imgHtml = pSrc ? `<img src="${pSrc}" alt="${p.name.replace(/"/g,'&quot;')}" data-zoom="${pSrc}">` : "🧸";
+    const priceClass = (Number(p.price)||0) <= 0 ? "price undefined" : "price";
+    card.innerHTML = `
+      <div class="card-img">${imgHtml}</div>
+      <div class="card-body">
+        <div class="card-cat">${catName}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="price-row">
+          <div class="${priceClass}">${formatCOP(p.price)}</div>
+          <input class="price-input" type="number" min="0" step="500" value="${p.price || ''}" placeholder="Precio" data-id="${p.id}">
+        </div>
+        <button class="wa-btn" data-waname="${p.name.replace(/"/g,'&quot;')}">💬 Pedir por WhatsApp</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll(".price-input").forEach(inp => {
+    inp.addEventListener("change", e => {
+      const id = e.target.getAttribute("data-id");
+      const val = Math.max(0, Number(e.target.value) || 0);
+      const prod = products.find(p => p.id === id);
+      prod.price = val;
+      savePrice(id, val);
+      renderProducts();
+      showToast("Precio actualizado");
+    });
+  });
+
+  grid.querySelectorAll(".wa-btn").forEach((btn,i) => {
+    const prod = list[i];
+    btn.addEventListener("click", () => {
+      window.open(waLink(prod.name, prod.price), "_blank");
+    });
+  });
+
+  grid.querySelectorAll(".card-img img").forEach(img => {
+    img.addEventListener("click", () => {
+      openLightbox(img.getAttribute("data-zoom"), img.alt);
+    });
+  });
+}
+
+function openLightbox(src, alt){
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lightboxImg");
+  lbImg.src = src;
+  lbImg.alt = alt || "";
+  lb.classList.add("show");
+}
+function closeLightbox(){ document.getElementById("lightbox").classList.remove("show"); }
+document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+document.getElementById("lightbox").addEventListener("click", (e) => { if(e.target.id === "lightbox") closeLightbox(); });
+document.addEventListener("keydown", (e) => { if(e.key === "Escape") closeLightbox(); });
+
+function render(){
+  renderCategories();
+  renderProducts();
+}
+
+document.getElementById("searchInput").addEventListener("input", renderProducts);
+
+document.getElementById("editToggle").addEventListener("click", (e) => {
+  editMode = !editMode;
+  document.body.classList.toggle("edit-mode", editMode);
+  e.target.classList.toggle("active", editMode);
+  e.target.textContent = editMode ? "✅ Listo" : "✏️ Editar precios";
+  showToast(editMode ? "Modo edición: toca un precio para cambiarlo" : "Cambios guardados en este navegador");
+});
+
+document.getElementById("resetBtn").addEventListener("click", resetPrices);
+
+const ADMIN_UNLOCK_HASH = "#eya-admin-3226";
+(function(){
+  try{
+    if(location.hash === ADMIN_UNLOCK_HASH){
+      localStorage.setItem("eya_admin", "1");
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    if(localStorage.getItem("eya_admin") === "1"){
+      document.getElementById("editToggle").style.display = "flex";
+      document.getElementById("resetBtn").style.display = "block";
+    }
+  }catch(e){}
+})();
+
+document.getElementById("waContact").addEventListener("click", (e) => {
+  e.preventDefault();
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}`, "_blank");
+});
+
+let catsExpanded = false;
+document.getElementById("seeAllCats").addEventListener("click", (e) => {
+  catsExpanded = !catsExpanded;
+  document.getElementById("catScroll").classList.toggle("expanded", catsExpanded);
+  e.target.textContent = catsExpanded ? "Ver menos" : "Ver todas";
+});
+
+Promise.all([
+  fetch("data.json").then(r => r.json()),
+  fetch("images.json").then(r => r.json())
+])
+  .then(([data, images]) => {
+    CATEGORIES = data.categories;
+    ALL_PRODUCTS = data.products;
+    IMAGES = images;
+    document.getElementById("loadingMsg").style.display = "none";
+    loadPrices();
+    render();
+  })
+  .catch(err => {
+    document.getElementById("loadingMsg").textContent = "No se pudo cargar el catálogo. Intenta recargar la página.";
+    console.error(err);
+  });
+</script>
+</body>
+</html>
